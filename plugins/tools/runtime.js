@@ -1,0 +1,39 @@
+'use strict';
+
+module.exports = {
+  name: 'runtime',
+  command: ['runtime', 'uptime'],
+  category: 'tools',
+  description: 'Lihat berapa lama bot sudah berjalan',
+  isOwner: false,
+  isGroup: false,
+
+  handler: async (msg, { conn }) => {
+    const uptime = process.uptime();
+
+    const days = Math.floor(uptime / 86400);
+    const hours = Math.floor((uptime % 86400) / 3600);
+    const minutes = Math.floor((uptime % 3600) / 60);
+    const seconds = Math.floor(uptime % 60);
+
+    const memUsage = process.memoryUsage();
+    const rss = (memUsage.rss / 1024 / 1024).toFixed(2);
+    const heapUsed = (memUsage.heapUsed / 1024 / 1024).toFixed(2);
+    const heapTotal = (memUsage.heapTotal / 1024 / 1024).toFixed(2);
+
+    const text = `⏰ *Runtime Bot*
+
+⏱️ Uptime: *${days}d ${hours}h ${minutes}m ${seconds}s*
+
+💾 *Memory Usage:*
+├ RSS: ${rss} MB
+├ Heap Used: ${heapUsed} MB
+└ Heap Total: ${heapTotal} MB
+
+📌 Node.js: ${process.version}
+📌 Platform: ${process.platform}
+📌 PID: ${process.pid}`;
+
+    await conn.sendText(msg.from, text);
+  },
+};

@@ -1,0 +1,31 @@
+{
+  "name": "shiruyikino-wabot",
+  "version": "1.0.0",
+  "description": "WhatsApp Bot CJS dengan Plugin System & Wuzapi Connection",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "start:pm2": "pm2 start ecosystem.config.js --env production",
+    "stop:pm2": "pm2 stop shiruyikino-bot && pm2 delete shiruyikino-bot",
+    "logs:pm2": "pm2 logs shiruyikino-bot",
+    "dev": "node --watch index.js",
+    "test": "node test.js"
+  },
+  "keywords": [
+    "whatsapp",
+    "bot",
+    "wuzapi",
+    "plugin"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@google/genai": "^1.46.0",
+    "axios": "^1.7.0",
+    "chalk": "^4.1.2",
+    "dotenv": "^16.4.0",
+    "express": "^4.21.0",
+    "node-cron": "^3.0.3",
+    "pino": "^9.0.0",
+    "pino-pretty": "^11.0.0"
+  }
+}
