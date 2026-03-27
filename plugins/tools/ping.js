@@ -78,14 +78,13 @@ Bot Version: *${botVersion}*
 
     if (msgId) {
       // Tunggu sebentar agar WhatsApp selesai memproses pesan pertama
-      // (terkadang edit terlalu cepat akan membuat server WhatsApp menganggapnya out-of-sync)
       await new Promise(resolve => setTimeout(resolve, 1500));
-      await conn.sendEdit(msg.from, msgId, pingMsg).catch(async (e) => {
-        // Fallback jika edit gagal
-        await conn.sendText(msg.from, pingMsg);
+      await conn.sendEdit(msg.from, msgId, pingMsg).catch(async () => {
+        // Fallback jika edit gagal — kirim pesan baru
+        await conn.sendText(msg.from, pingMsg).catch(() => {});
       });
     } else {
-      await conn.sendText(msg.from, pingMsg);
+      await conn.sendText(msg.from, pingMsg).catch(() => {});
     }
   },
 };

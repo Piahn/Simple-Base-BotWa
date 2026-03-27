@@ -36,6 +36,8 @@ module.exports = {
     };
 
     for (const [category, pluginList] of Object.entries(categories)) {
+      if (category === 'owner') continue;
+
       const emoji = categoryEmojis[category] || '📂';
       text += `\n${emoji} *${category.toUpperCase()}*\n`;
 
