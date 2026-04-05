@@ -36,6 +36,14 @@ const config = {
     version: process.env.JADIBOT_VERSION || '1.0.0',
   },
 
+  // MongoDB
+  mongodb: {
+    localUri: process.env.MONGO_LOCAL_URI || '',
+    localDbName: process.env.MONGO_LOCAL_DB || 'mywhatsappbot',
+    cloudUri: process.env.MONGO_CLOUD_URI || '',
+    cloudDbName: process.env.MONGO_CLOUD_DB || 'botwhatsapp',
+  },
+
   // Paths
   paths: {
     plugins: './plugins',

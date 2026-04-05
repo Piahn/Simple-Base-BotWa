@@ -9,6 +9,8 @@ const PluginLoader = require('./lib/pluginLoader');
 const Handler = require('./lib/handler');
 const AntiSpam = require('./lib/antiSpam');
 const JadiBotManager = require('./lib/jadibot');
+const MongoDatabase = require('./lib/database');
+const GroupCache = require('./lib/groupCache');
 const { serialize } = require('./lib/serialize');
 const { stores, getStore } = require('./lib/store');
 
@@ -97,7 +99,24 @@ async function initialize() {
     store: stores,
   });
 
-  // 5. JadiBot Manager
+  // 5. MongoDB
+  const mongoDB = new MongoDatabase({
+    localUri: config.mongodb.localUri,
+    cloudUri: config.mongodb.cloudUri,
+    localDbName: config.mongodb.localDbName,
+    cloudDbName: config.mongodb.cloudDbName,
+  });
+  await mongoDB.connect();
+  global.mongoDB = mongoDB; // Helper methods (getGroup, getUser)
+
+  // 5b. Group Metadata Cache (MongoDB-backed, zero RAM)
+  let groupCache = null;
+  if (mongoDB.localDb) {
+    groupCache = new GroupCache(mongoDB.localDb, { ttlMs: 60 * 60 * 1000 }); // 1 hour TTL
+    global.groupCache = groupCache;
+  }
+
+  // 6. JadiBot Manager
   const jadiBotMgr = new JadiBotManager();
   global.jadiBotManager = jadiBotMgr; // Make accessible to plugins
   await jadiBotMgr.init();
@@ -165,11 +184,18 @@ async function initialize() {
             }
           }
 
+          // Auto-read: mark every incoming message as read (blue ticks)
+          dynamicConn.markRead(msg).catch(() => {});
+
           // Handle through plugin system
           await handler.handle(msg, dynamicConn, botId).catch(err => {
             log('HANDLER', `Error: ${err.message}`, 'red');
           });
         } else {
+          // Auto-update group cache when GroupInfo event arrives
+          if (msg.type === 'GroupInfo' && groupCache) {
+            groupCache.onGroupInfoEvent(msg.raw?.event || msg.raw).catch(() => {});
+          }
           log('WEBHOOK', `Non-message event: type=${msg.type || 'unknown'}`, 'gray');
         }
       }
@@ -235,6 +261,7 @@ async function initialize() {
     log('SHUTDOWN', `${signal} received. Shutting down gracefully...`, 'yellow');
 
     antiSpam.destroy();
+    await mongoDB.destroy();
     await jadiBotMgr.destroy();
 
     log('SHUTDOWN', 'Goodbye!', 'yellow');
