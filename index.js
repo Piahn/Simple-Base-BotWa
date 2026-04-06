@@ -59,6 +59,11 @@ async function initialize() {
       status = await conn.getStatus().catch(() => null);
     }
 
+    // Set bot's own phone/JID to enable reply Participant
+    if (status?.data?.jid) {
+      conn.phone = status.data.jid.split('@')[0];
+    }
+
     // Auto-pair if not logged in
     if (status?.data && !status.data.loggedIn) {
       const owner = config.bot.owner[0]; // the first owner number

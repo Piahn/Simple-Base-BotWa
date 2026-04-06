@@ -14,16 +14,16 @@ module.exports = {
 
   handler: async (msg, { conn, args }) => {
     const jadiBotMgr = global.jadiBotManager;
-    if (!jadiBotMgr) return conn.sendText(msg.from, '❌ JadiBot Manager tidak tersedia.');
+    if (!jadiBotMgr) return conn.sendText(msg.from, '✦ ❌ JadiBot Manager tidak tersedia.');
 
     if (!args[0]) {
-      return conn.sendText(msg.from, '⚠️ Masukkan nomor jadibot yang ingin di-banned!\n\nContoh: `.killjadibot 6281234567890`');
+      return conn.sendText(msg.from, '✦ ⚠️ Masukkan nomor jadibot yang ingin di-banned!\n\nContoh: `.killjadibot 6281234567890`');
     }
 
     const targetPhone = args[0].replace(/[^0-9]/g, '');
 
     if (!targetPhone) {
-      return conn.sendText(msg.from, '❌ Nomor tidak valid!');
+      return conn.sendText(msg.from, '✦ ❌ Nomor tidak valid!');
     }
 
     // Check if it exists
@@ -33,7 +33,7 @@ module.exports = {
     );
 
     if (!bot && !sessionFile) {
-      return conn.sendText(msg.from, '❌ Nomor yang kamu masukkan tidak ada di sesi jadibot!');
+      return conn.sendText(msg.from, '✦ ❌ Nomor yang kamu masukkan tidak ada di sesi jadibot!');
     }
 
     const result = await jadiBotMgr.killBot(targetPhone);
