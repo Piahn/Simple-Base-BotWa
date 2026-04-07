@@ -65,23 +65,23 @@ async function initialize() {
     }
 
     // Auto-pair if not logged in
-    if (status?.data && !status.data.loggedIn) {
-      const owner = config.bot.owner[0]; // the first owner number
-      if (owner) {
-        log('CONN', `Bot is not logged into WhatsApp. Requesting pairing code for ${owner}...`, 'yellow');
-        const pairRes = await conn.pairPhone(owner).catch(err => null);
-        const code = pairRes?.data?.LinkingCode || pairRes?.data?.PairCode;
-        if (code) {
-          log('CONN', `==========================================`, 'magenta');
-          log('CONN', `🔑 PAIRING CODE: ${code}`, 'magenta');
-          log('CONN', `==========================================`, 'magenta');
-        } else {
-          log('CONN', `Failed to get pairing code, check Wuzapi logs.`, 'red');
-        }
-      } else {
-        log('CONN', `Bot is not logged in! Please set OWNER_NUMBER in .env to get a pairing code.`, 'red');
-      }
-    }
+    // if (status?.data && !status.data.loggedIn) {
+    //   const owner = config.bot.owner[0]; // the first owner number
+    //   if (owner) {
+    //     log('CONN', `Bot is not logged into WhatsApp. Requesting pairing code for ${owner}...`, 'yellow');
+    //     const pairRes = await conn.pairPhone(owner).catch(err => null);
+    //     const code = pairRes?.data?.LinkingCode || pairRes?.data?.PairCode;
+    //     if (code) {
+    //       log('CONN', `==========================================`, 'magenta');
+    //       log('CONN', `🔑 PAIRING CODE: ${code}`, 'magenta');
+    //       log('CONN', `==========================================`, 'magenta');
+    //     } else {
+    //       log('CONN', `Failed to get pairing code, check Wuzapi logs.`, 'red');
+    //     }
+    //   } else {
+    //     log('CONN', `Bot is not logged in! Please set OWNER_NUMBER in .env to get a pairing code.`, 'red');
+    //   }
+    // }
   } catch (err) {
     log('CONN', `Wuzapi not reachable: ${err.message}`, 'red');
     log('CONN', 'Bot will start anyway and retry when wuzapi is available.', 'yellow');
