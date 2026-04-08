@@ -21,6 +21,7 @@ const config = {
     name: process.env.BOT_NAME || 'ShiruyikinoBot',
     prefix: process.env.BOT_PREFIX || '.',
     owner: (process.env.OWNER_NUMBER || '').split(',').map(n => n.trim().replace(/[^0-9]/g, '')).filter(Boolean),
+    botNumber: (process.env.BOT_NUMBER || '').split(',').map(n => n.trim().replace(/[^0-9]/g, '')).filter(Boolean),
   },
 
   // Anti-spam multi-bot

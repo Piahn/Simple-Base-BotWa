@@ -65,23 +65,23 @@ async function initialize() {
     }
 
     // Auto-pair if not logged in
-    // if (status?.data && !status.data.loggedIn) {
-    //   const owner = config.bot.owner[0]; // the first owner number
-    //   if (owner) {
-    //     log('CONN', `Bot is not logged into WhatsApp. Requesting pairing code for ${owner}...`, 'yellow');
-    //     const pairRes = await conn.pairPhone(owner).catch(err => null);
-    //     const code = pairRes?.data?.LinkingCode || pairRes?.data?.PairCode;
-    //     if (code) {
-    //       log('CONN', `==========================================`, 'magenta');
-    //       log('CONN', `🔑 PAIRING CODE: ${code}`, 'magenta');
-    //       log('CONN', `==========================================`, 'magenta');
-    //     } else {
-    //       log('CONN', `Failed to get pairing code, check Wuzapi logs.`, 'red');
-    //     }
-    //   } else {
-    //     log('CONN', `Bot is not logged in! Please set OWNER_NUMBER in .env to get a pairing code.`, 'red');
-    //   }
-    // }
+    if (status?.data && !status.data.loggedIn) {
+      const owner = config.bot.botNumber[0]; // the first owner number
+      if (owner) {
+        log('CONN', `Bot is not logged into WhatsApp. Requesting pairing code for ${owner}...`, 'yellow');
+        const pairRes = await conn.pairPhone(owner).catch(err => null);
+        const code = pairRes?.data?.LinkingCode || pairRes?.data?.PairCode;
+        if (code) {
+          log('CONN', `==========================================`, 'magenta');
+          log('CONN', `🔑 PAIRING CODE: ${code}`, 'magenta');
+          log('CONN', `==========================================`, 'magenta');
+        } else {
+          log('CONN', `Failed to get pairing code, check Wuzapi logs.`, 'red');
+        }
+      } else {
+        log('CONN', `Bot is not logged in! Please set BOT_NUMBER in .env to get a pairing code.`, 'red');
+      }
+    }
   } catch (err) {
     log('CONN', `Wuzapi not reachable: ${err.message}`, 'red');
     log('CONN', 'Bot will start anyway and retry when wuzapi is available.', 'yellow');
@@ -177,7 +177,7 @@ async function initialize() {
           // Determine which connection (WuzapiClient) to use
           let dynamicConn = conn; // Default to main bot
           let botId = config.antispam.instanceId || 'bot-main';
-          
+
           if (msg.instanceName && msg.instanceName.startsWith('jadibot_')) {
             const phone = msg.instanceName.split('_')[1];
             botId = `jadibot_${phone}`;
@@ -190,7 +190,7 @@ async function initialize() {
           }
 
           // Auto-read: mark every incoming message as read (blue ticks)
-          dynamicConn.markRead(msg).catch(() => {});
+          dynamicConn.markRead(msg).catch(() => { });
 
           // Handle through plugin system
           await handler.handle(msg, dynamicConn, botId).catch(err => {
@@ -199,7 +199,7 @@ async function initialize() {
         } else {
           // Auto-update group cache when GroupInfo event arrives
           if (msg.type === 'GroupInfo' && groupCache) {
-            groupCache.onGroupInfoEvent(msg.raw?.event || msg.raw).catch(() => {});
+            groupCache.onGroupInfoEvent(msg.raw?.event || msg.raw).catch(() => { });
           }
           log('WEBHOOK', `Non-message event: type=${msg.type || 'unknown'}`, 'gray');
         }

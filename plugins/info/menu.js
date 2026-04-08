@@ -13,49 +13,54 @@ module.exports = {
   handler: async (msg, { conn, plugins }) => {
     const categories = plugins.getByCategory();
     const prefix = config.bot.prefix;
-    const botName = config.bot.name;
+    const botName = config.bot.name || 'ShiruyikinoBot';
 
-    let text = `✦ 𝙈𝙀𝙉𝙐 𝙐𝙏𝘼𝙈𝘼 ✦\n\n`;
+    const hour = parseInt(new Date().toLocaleString('en-US', {
+      timeZone: 'Asia/Jakarta',
+      hour: 'numeric',
+      hour12: false
+    }));
+    let greeting = 'Selamat malam';
+    let timeEmoji = '🌙';
+    if (hour >= 4 && hour < 11) { greeting = 'Selamat pagi'; timeEmoji = '☀️'; }
+    else if (hour >= 11 && hour < 15) { greeting = 'Selamat siang'; timeEmoji = '🌤️'; }
+    else if (hour >= 15 && hour < 18) { greeting = 'Selamat sore'; timeEmoji = '🌇'; }
 
-    text += `┌ 👤 *𝙄𝙣𝙛𝙤𝙧𝙢𝙖𝙨𝙞 𝙎𝙞𝙨𝙩𝙚𝙢*\n`;
-    text += `│  ◦ Halo, *${msg.pushName || 'User'}* 👋\n`;
-    text += `│  ◦ Bot: *${botName}*\n`;
-    text += `│  ◦ Prefix: [ *${prefix}* ]\n`;
-    text += `└  ◦ Total Fitur: *${plugins.plugins.length}* Plugins\n\n`;
+    let text = `📖 ◈ ━【 𝗝𝘂𝗿𝗻𝗮𝗹 ${botName} 】━ ◈ 🍂\n\n`;
+    text += `${greeting}, *${msg.pushName || 'Petani'}*! ${timeEmoji}\n`;
+    text += `Buku catatan harianmu sudah siap.\n`;
+    text += `[ Asisten: ${botName} | Prefix: ${prefix} ]\n\n`;
 
-    const categoryEmojis = {
-      tools: '🔧',
-      info: 'ℹ️',
-      group: '👥',
-      owner: '👑',
-      fun: '🎮',
-      downloader: '📥',
-      jadibot: '🤖',
-      uncategorized: '📂',
+    const tailEmojis = {
+      info: '🍄',
+      jadibot: '🐔',
+      downloader: '🎣',
+      tools: '🍀',
+      group: '🌻',
+      owner: '💎',
+      fun: '🎈',
+      uncategorized: '🍁',
     };
 
-    // ─── LIST COMMAND (Gaya Original Tree) ───
     for (const [category, pluginList] of Object.entries(categories)) {
       if (category === 'owner') continue; // Sembunyikan menu owner
 
-      const emoji = categoryEmojis[category] || '📂';
+      const tailEmoji = tailEmojis[category] || '🍂';
 
-      text += `${emoji} *${category.toUpperCase()}*\n`;
+      text += `╭ 🌾 〈 *${category.toUpperCase()}* 〉 ┈┈┈┈┈\n`;
 
       for (const plugin of pluginList) {
         const cmds = plugin.command.map(c => `${prefix}${c}`).join(', ');
-        text += `├ ${cmds}\n`;
+        text += `┊ ⌑ ${cmds}\n`;
+
         if (plugin.description) {
-          text += `│  └ _${plugin.description}_\n`;
+          text += `┊   └ _${plugin.description}_\n`;
         }
       }
-      text += `│\n`;
+      text += `╰ ┈┈┈┈┈┈┈┈┈┈┈┈ ${tailEmoji}\n\n`;
     }
 
-    text += `━━━━━━━━━━━━━━━━━━
-📊 Total: *${plugins.plugins.length}* plugins
-🔖 Prefix: *${prefix}*
-`;
+    text = text.trim();
 
     await conn.sendText(msg.from, text);
   },

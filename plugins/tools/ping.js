@@ -76,15 +76,16 @@ Bot Version: *${botVersion}*
 
     const msgId = sentMsg?.data?.Id || sentMsg?.Id;
 
+
     if (msgId) {
       // Tunggu sebentar agar WhatsApp selesai memproses pesan pertama
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      await new Promise(resolve => setTimeout(resolve, 500));
       await conn.sendEdit(msg.from, msgId, pingMsg).catch(async () => {
         // Fallback jika edit gagal — kirim pesan baru
-        await conn.sendText(msg.from, pingMsg).catch(() => {});
+        await conn.sendText(msg.from, pingMsg).catch(() => { });
       });
     } else {
-      await conn.sendText(msg.from, pingMsg).catch(() => {});
+      await conn.sendText(msg.from, pingMsg).catch(() => { });
     }
   },
 };
