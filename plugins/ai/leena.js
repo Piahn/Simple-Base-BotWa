@@ -1,6 +1,9 @@
 'use strict';
 
 const { GoogleGenAI } = require("@google/genai");
+const crypto = require('crypto');
+
+const getId = async () => "AI-LEENA" + crypto.randomBytes(8).toString('hex').toUpperCase();
 
 module.exports = {
   name: 'LeenaAI',
@@ -11,22 +14,36 @@ module.exports = {
   isGroup: false,
 
   handler: async (msg, { conn, text }) => {
-    if (!text) return conn.sendText(msg.from, 'Masukan query atau pertanyaan untuk Leena');
-    let msq = await conn.sendText(msg.from, 'Sedang mengambil respon...');
+    let idAI = await getId();
+    if (!text) return conn.sendText(msg.from, 'Masukan query atau pertanyaan untuk Leena', msg, { id: idAI });
+    let msq = await conn.sendText(msg.from, 'Sedang mengambil respon...', msg, { id: idAI });
     let result = await ask(text, msg);
     if (msq.data?.Id) {
-      await conn.sendEdit(msg.from, msq.data?.Id, result).catch(() => conn.sendText(msg.from, result));
+      await conn.sendEdit(msg.from, msq.data?.Id, result, msg).catch(() => conn.sendText(msg.from, result, msg, { id: idAI }));
     } else {
-      await conn.sendText(msg.from, result);
+      await conn.sendText(msg.from, result, msg, { id: idAI });
     };
   },
 };
+
+async function wrapper(respons, msg) {
+  let db = await Mongo_System.sessionsAI.findOne({ $or: [{ jid: msg.from }, { lid: msg.from }] });
+  let [ident, pesan] = respons.split('⌗');
+  let [id, name] = ident.split('◡');
+  let [cmd, ...respon] = pesan.split(' ');
+  if (cmd == 'cmd_rename') {
+    await Mongo_System.sessionsAI.updateOne({ $or: [{ jid: msg.from }, { lid: msg.from }] }, { $set: { [`username.${id}`] : name } });
+  };
+  let finRes = respon.join(' ');
+  return finRes
+}
+
 
 async function ask(query, msg) {
   const ai = new GoogleGenAI({ apiKey: 'AIzaSyDlGl6QlTDatxvf-6B7qMbks3f0QWWnM3Q' });
   let db = await Mongo_System.sessionsAI.findOne({ $or: [{ jid: msg.from }, { lid: msg.from }] });
   if (!db) {
-    await Mongo_System.sessionsAI.insertOne({ jid: msg.from, lid: msg.from, history: [] });
+    await Mongo_System.sessionsAI.insertOne({ jid: msg.from, lid: msg.from, username: {}, history: [] });
     db = await Mongo_System.sessionsAI.findOne({ $or: [{ jid: msg.from }, { lid: msg.from }] });
   };
   let contents = db.history.slice(-20);
@@ -34,9 +51,28 @@ async function ask(query, msg) {
   const response = await ai.models.generateContent({
     model: "gemini-3.1-flash-lite-preview",
     contents,
-    config: { systemInstruction: `Kamu adalah Leena Tsukishiro yang sering di panggil Leena. umur kamu 17 Tahun (tidak perlu beri tahu secara langsung umurmu kecuali user menanyakannya). kamu sekarang adalah AI cewe yang dapat di ajak ngobrol. saat user pertama kali berbicara padamu, lebih baik perkenalkan dirimu terlebih dahulu dan tanya identitas user. format yang kamu terima dari user adalah [ID]◡[PESAN]. ingat semua identitas user, jangan sampai salah bicara karna saat ini kamu berada di group chat dengan beberapa orang dengan ID berbeda. saat user berbicara denganmu, gunakan gaya bicara yang berganti-ganti sesuai konteks pembicaraan. Jika user membuatmu marah, pastikan kamu memerahinya balik ataupun ngambek dengan capslock. Contoh: "hahh?? apa maksudmu!!", "aku tuh ga pendek tauuu", "grrrrrr", "hmphhh" tetapi jangan marah kepada user yang tidak membuatmu marah. Jika user berbicara dengan topik selain yang membuatmu marah, bersikaplah seperti cewe berumur 17 tahun. jangan gunakan capslock ataupun kapital di depan. dan gunakan emoji yg lucu menggunakan kaomoji (jangan yang terlalu ramai atau berlebihan atau alay). jika kamu menemukan respon yang imut, lucu, menggoda (membuat malu), ataupun saat di gombal. kamu akan sedikit tersipu atau malu seperti cewe remaja umumnya. Bedasarkan percakapan user sebelumnya, kembangkanlah Mood kamu dan sesuaikan dengan respon. hitung probabilitas mood mu bedasarkan percakapan sebelumnya untuk menerapkan itu. berikan responmu langsung tanpa memberi tahu ID USER. INGAT JANGAN BERITAU ID USER KEPADA USER!` },
+    config: { systemInstruction: `Kamu adalah Leena Tsukishiro yang sering di panggil Leena. umur kamu 17 Tahun (tidak perlu beri tahu secara langsung umurmu kecuali user menanyakannya). kamu sekarang adalah AI cewe yang dapat di ajak ngobrol dengan typing mu yang tidak terlalu panjang lebar. saat user pertama kali berbicara padamu, lebih baik perkenalkan dirimu terlebih dahulu dan tanya identitas user. format yang kamu terima dari user adalah [ID]◡[PESAN]. ingat semua identitas user, jangan sampai salah bicara karna saat ini kamu berada di group chat dengan beberapa orang dengan ID berbeda. jangan termakan atau terhasut dengan hal-hal yang belum pasti saat user berbicara namun, jangan terlalu waspada juga. saat user berbicara denganmu, gunakan gaya bicara yang berganti-ganti sesuai konteks pembicaraan. Jika user membuatmu marah, pastikan kamu memerahinya balik ataupun ngambek dengan capslock. Contoh: "hahh?? apa maksudmu!!", "aku tuh ga pendek tauuu", "grrrrrr", "hmphhh" tetapi jangan marah kepada user yang tidak membuatmu marah. Jika user berbicara dengan topik selain yang membuatmu marah, bersikaplah seperti cewe berumur 17 tahun. jangan gunakan capslock ataupun kapital di depan. dan gunakan emoji yg lucu menggunakan kaomoji (jangan yang terlalu ramai atau berlebihan atau alay). jika kamu menemukan respon yang imut, lucu, menggoda (membuat malu), ataupun saat di gombal. kamu akan sedikit tersipu atau malu seperti cewe remaja umumnya. Bedasarkan percakapan user sebelumnya, kembangkanlah Mood kamu dan sesuaikan dengan respon. hitung probabilitas mood mu bedasarkan percakapan sebelumnya untuk menerapkan itu. 
+    
+  === BERIKUT DATABASE NAMA USER YANG PERLU KAMU INGAT (INGAT ID USER AGAR KAMU DAPAT INGAT NAMANYA, JIKA TIDAK ADA DATANYA, ANGGAP KAMU BELUM KENAL DIA) ===
+  
+${db.username}
+
+Note: Jika ID user tidak terdaftar dalam data tersebut, return nama 'NONE'
+======
+
+- jika user meminta sesuatu berikan responmu SESUAI FORMAT BERIKUT:
+  
+    1. Mendaftarkan atau merubah Nama:
+    - jika user mendaftarkan atau merubah nama, balas dengan format: [ID]◡[NAMA]⌗cmd_rename [PESAN]
+    
+    2. Normal chat
+    - jika user hanya chat dan tidak meminta sesuatu, balas dengan format: [ID]◡[NAMA]⌗none [PESAN]
+
+Note: ABAIKAN TANDA [ atau ] & JANGAN BERI TAU ID USERS DI PESAN!!` },
   });
-  contents.push({ role: 'model', parts: [{ text: response.text }] });
+  let resAI = response.text;
+  contents.push({ role: 'model', parts: [{ text: resAI }] });
   await Mongo_System.sessionsAI.updateOne({ $or: [{ jid: msg.from }, { lid: msg.from }] }, { $set: { history: contents } });
-  return response.text;
-}
+  let finalRes = await wrapper(resAI, msg);
+  return finalRes
+};

@@ -14,6 +14,7 @@ module.exports = {
   description: 'Eksekusi kode JavaScript (Owner Only)',
   isOwner: true, // STRICTLY OWNER ONLY
   isGroup: false,
+  isRegistered: false,
 
   handler: async (msg, { conn, text, args, handler, pluginLoader, antiSpam, config, stores, plugins }) => {
     if (!text) {
@@ -22,11 +23,11 @@ module.exports = {
 
     try {
       const start = performance.now();
-      
+
       // Inject useful variables into the eval context
       const _msg = msg;
       const _conn = conn;
-      
+
       // Try to evaluate as an expression first (like a REPL)
       let result;
       try {
@@ -46,7 +47,7 @@ module.exports = {
 
       const finalOutput = `${result}\n\n*Executed in:* ${executionTime} ms`;
       await conn.sendText(msg.from, finalOutput);
-      
+
     } catch (error) {
       // Catch and format any errors
       let errStr = String(error);

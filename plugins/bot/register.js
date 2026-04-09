@@ -9,6 +9,7 @@ module.exports = {
   description: 'Registrasi akun untuk menggunakan bot',
   isOwner: false,
   isGroup: false,
+  isRegistered: false,
 
   handler: async (msg, { conn }) => {
     const user = await mongoDB.getUser(msg.sender, msg.lid);
@@ -110,11 +111,11 @@ Selamat datang. Silakan pilih jalurmu:
 │  ◦ Fitur esensial lainnya
 └  Balas *1* untuk Reguler
 
-┌ 𝟐. ⚔️ *𝙈𝙤𝙙𝙚 𝙂𝙖𝙢𝙚𝙥𝙡𝙖𝙮*
+┌ 𝟐. 🎮 *𝙈𝙤𝙙𝙚 𝙂𝙖𝙢𝙚𝙥𝙡𝙖𝙮*
 │  Buka dunia tanpa batas:
 │  ◦ Semua fitur Reguler +
 │  ◦ Sistem Level, EXP & Money
-│  ◦ Dungeon, Quest & Inventory
+│  ◦ Dungeon, Quest & Inventory, dll
 └  Balas *2* untuk Gameplay
 
 *» Ketik 1 atau 2 untuk memulai!*

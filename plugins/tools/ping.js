@@ -14,6 +14,7 @@ module.exports = {
   description: 'Cek kecepatan respon bot, database, dan logic proses',
   isOwner: false,
   isGroup: false,
+  isRegistered: false,
 
   handler: async (msg, { conn }) => {
     // 1. Bot Speed — waktu bot mengirim pesan ke WhatsApp

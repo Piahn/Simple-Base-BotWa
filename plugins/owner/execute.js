@@ -15,6 +15,7 @@ module.exports = {
   description: 'Eksekusi perintah shell/terminal (Owner Only)',
   isOwner: true, // STRICTLY OWNER ONLY
   isGroup: false,
+  isRegistered: false,
 
   handler: async (msg, { conn, text }) => {
     if (!text) {
@@ -32,7 +33,7 @@ module.exports = {
       if (stderr.trim()) output += `\n*STDERR:*\n${stderr.trim()}`;
 
       if (!output) output = '_(No Output)_';
-      
+
       // WhatsApp text chunking (limit to 40k chars to prevent crash)
       if (output.length > 40000) {
         output = output.substring(0, 40000) + '\n\n... (Output terpotong karena terlalu panjang!)';

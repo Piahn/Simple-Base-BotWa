@@ -9,6 +9,7 @@ module.exports = {
   description: 'Download audio dari YouTube',
   isOwner: false,
   isGroup: false,
+  isRegistered: true,
   wait: true,
 
   handler: async (msg, { conn, text }) => {

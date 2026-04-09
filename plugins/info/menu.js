@@ -9,6 +9,7 @@ module.exports = {
   description: 'Tampilkan daftar semua fitur/plugin yang tersedia',
   isOwner: false,
   isGroup: false,
+  isRegistered: false,
 
   handler: async (msg, { conn, plugins }) => {
     const categories = plugins.getByCategory();

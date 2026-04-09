@@ -7,6 +7,7 @@ module.exports = {
   description: 'Lihat berapa lama bot sudah berjalan',
   isOwner: false,
   isGroup: false,
+  isRegistered: false,
 
   handler: async (msg, { conn }) => {
     const uptime = process.uptime();

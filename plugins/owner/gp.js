@@ -36,6 +36,7 @@ module.exports = {
     category: 'owner',
     description: 'Mengambil teks dari file plugin',
     isOwner: true,
+    isRegistered: false,
     handler: async (msg, { conn, text, prefix, command }) => {
         if (!text) {
             return conn.sendText(msg.from, `uhm.. nama plugin mana?\n\ncontoh:\n${prefix + command} ping`, { quoted: msg });
