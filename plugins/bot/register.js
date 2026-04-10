@@ -20,17 +20,23 @@ module.exports = {
 
       if (user) {
         if (choice === 2 && user.type === 'basic') {
-          // Upgrade basic → RPG
-          const upgraded = await mongoDB.upgradeToRpg(msg.sender);
+          // Upgrade basic → RPG by unregistering then registering as RPG
+          await mongoDB.unregisterUser(msg.sender);
+          const newUser = await mongoDB.registerUser(msg.sender, 'rpg', {
+            lid: msg.lid || '',
+            name: msg.pushName || '',
+          });
+
           return conn.sendText(msg.from,
             `✦ ✅ *𝙐𝙥𝙜𝙧𝙖𝙙𝙚 𝘽𝙚𝙧𝙝𝙖𝙨𝙞𝙡!*\n` +
-            `◦ *UID:* ${upgraded.uid}\n` +
+            `◦ *UID:* ${newUser.uid}\n` +
             `◦ *Tipe:* 🎮 RPG Player\n` +
-            `◦ *Stats:* ⚔️ ATK: ${upgraded.atk} | 🛡️ DEF: ${upgraded.def}\n` +
-            `◦ *HP:* ❤️ ${upgraded.hp}/${upgraded.maxHp}\n` +
-            `◦ *Money:* 💰 ${upgraded.money}\n` +
-            `◦ *Title:* 🏷️ ${upgraded.title}\n\n` +
-            `✦ 💡 *Info:* _Selamat bermain! Gunakan .menu untuk melihat fitur_`
+            `◦ *Stats:* ⚔️ ATK: ${newUser.stats.atk} | 🛡️ DEF: ${newUser.stats.def}\n` +
+            `◦ *HP:* ❤️ ${newUser.stats.hp}/${newUser.stats.hp}\n` +
+            `◦ *Money:* 💰 ${newUser.economy.money}\n` +
+            `◦ *Title:* 🏷️ Petualang\n\n` +
+            `✦ 💡 *Info:* _Selamat bermain! Gunakan .menu untuk melihat fitur_`,
+            msg
           );
         }
 
@@ -58,8 +64,8 @@ module.exports = {
           `◦ *Terdaftar:* ${new Date().toLocaleDateString('id-ID')}\n\n` +
           `✦ 💡 *Info:*\n` +
           `◦ _Gunakan .menu untuk melihat fitur_\n` +
-          `◦ _Ingin upgrade ke RPG? Ketik .register lalu pilih 2_`
-        );
+          `◦ _Ingin upgrade ke RPG? Ketik .register lalu pilih 2_`,
+          msg);
       }
 
       if (choice === 2) {
@@ -76,7 +82,8 @@ module.exports = {
           `◦ *HP:* ❤️ ${newUser.stats.hp}/${newUser.stats.hp}\n` +
           `◦ *Money:* 💰 ${newUser.economy.money}\n` +
           `◦ *Title:* 🏷️ ${newUser.profile.title}\n\n` +
-          `✦ 💡 *Info:* _Selamat bermain! Gunakan .menu untuk melihat fitur RPG_`
+          `✦ 💡 *Info:* _Selamat bermain! Gunakan .menu untuk melihat fitur RPG_`,
+          msg
         );
       }
 

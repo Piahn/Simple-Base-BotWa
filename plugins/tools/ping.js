@@ -23,13 +23,19 @@ module.exports = {
     const endTime = performance.now();
     const botSpeed = ((endTime - startTime) / 1000).toFixed(3);
 
-    // 2. Database Speed — kecepatan baca/tulis store (JSON)
+    // 2. Database Speed — kecepatan baca/tulis server MongoDB
     const dbStart = performance.now();
-    let dbHost = 'JSON Store';
+    let dbHost = 'www.mongodb.com';
     try {
-      stores.settings.set('_ping_test', Date.now());
-      stores.settings.get('_ping_test');
-      stores.settings.delete('_ping_test');
+      if (global.mongoDB && global.mongoDB.localDb) {
+        await global.mongoDB.localDb.command({ ping: 1 });
+      } else {
+        // Fallback jika MongoDB tidak terhubung
+        dbHost = 'JSON Store';
+        stores.settings.set('_ping_test', Date.now());
+        stores.settings.get('_ping_test');
+        stores.settings.delete('_ping_test');
+      }
     } catch (e) {
       dbHost = 'Error/Disconnected';
     }
@@ -64,6 +70,11 @@ module.exports = {
     const rss = (mem.rss / 1024 / 1024).toFixed(2);
 
     // 7. Create response message
+    // Detect Runtime
+    const isBun = typeof process.isBun !== 'undefined';
+    const runtimeName = isBun ? 'Bun' : 'Node';
+    const runtimeVersion = isBun ? `v${process.versions.bun}` : process.version;
+
     const pingMsg = `Pong!!!!
 Bot Speed: *${botSpeed} _Second_*
 
@@ -73,7 +84,7 @@ Bot Version: *${botVersion}*
 
 ⏱️ Uptime: *${days}d ${hours}h ${minutes}m ${seconds}s*
 💾 Memory: *${rss} MB*
-📌 Node: *${process.version}*`;
+📌 ${runtimeName}: *${runtimeVersion}*`;
 
     const msgId = sentMsg?.data?.Id || sentMsg?.Id;
 

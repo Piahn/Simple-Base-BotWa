@@ -13,7 +13,7 @@ module.exports = {
 
   handler: async (msg, { conn, plugins }) => {
     const categories = plugins.getByCategory();
-    const prefix = config.bot.prefix;
+    const prefix = msg.prefix || config.bot.prefix;
     const botName = config.bot.name || 'ShiruyikinoBot';
 
     const hour = parseInt(new Date().toLocaleString('en-US', {
