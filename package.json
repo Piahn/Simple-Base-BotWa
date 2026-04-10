@@ -20,7 +20,7 @@
   "license": "MIT",
   "dependencies": {
     "@google/genai": "^1.46.0",
-    "axios": "^1.7.0",
+    "axios": "^1.15.0",
     "chalk": "^4.1.2",
     "cheerio": "^1.2.0",
     "dotenv": "^16.4.0",
