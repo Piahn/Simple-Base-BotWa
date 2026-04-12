@@ -93,7 +93,7 @@ async function initialize() {
   pluginLoader.watch(); // Hot-reload
 
   // 3. Anti-Spam
-  const antiSpam = new AntiSpam();
+  const antiSpam = new AntiSpam({ ttlMs: config.antispam.ttlMs });
   log('ANTISPAM', `Multi-bot anti-spam enabled (Instance: ${config.antispam.instanceId})`, 'blue');
 
   // 4. Handler
@@ -134,82 +134,54 @@ async function initialize() {
    * Wuzapi sends: { jsonData: STRING, userID: STRING, instanceName: STRING }
    * where jsonData is a stringified JSON: { type: "Message", event: { ... } }
    */
-  app.post('/webhook', async (req, res) => {
-    try {
-      const raw = req.body;
+  app.post('/webhook', (req, res) => {
+    // Respond IMMEDIATELY so Wuzapi never times out
+    res.status(200).json({ status: 'ok' });
 
-      // Debug: log raw webhook payload (disable in production)
-      log('WEBHOOK', `Raw payload keys: ${Object.keys(raw).join(', ')}`, 'gray');
+    // Process in background (fire-and-forget)
+    const raw = req.body;
 
-      // // Deep debug: dump jsonData structure
-      // if (raw.jsonData) {
-      //   try {
-      //     const parsed = JSON.parse(raw.jsonData);
-      //     log('DEBUG', `jsonData type: ${parsed.type}`, 'yellow');
-      //     if (parsed.event) {
-      //       const eventKeys = Object.keys(parsed.event);
-      //       log('DEBUG', `event keys: ${eventKeys.join(', ')}`, 'yellow');
-      //       if (parsed.event.Info) {
-      //         log('DEBUG', `Info: ${JSON.stringify(parsed.event.Info).slice(0, 500)}`, 'yellow');
-      //       }
-      //       if (parsed.event.Message) {
-      //         log('DEBUG', `Message keys: ${Object.keys(parsed.event.Message).join(', ')}`, 'yellow');
-      //       }
-      //     }
-      //   } catch { }
-      // }
+    setImmediate(async () => {
+      try {
+        const events = Array.isArray(raw) ? raw : [raw];
 
+        for (const event of events) {
+          const msg = await serialize(event);
 
-      const events = Array.isArray(raw) ? raw : [raw];
+          if (msg.isMessage) {
+            // Determine which connection (WuzapiClient) to use
+            let dynamicConn = conn;
+            let botId = config.antispam.instanceId || 'bot-main';
 
-      for (const event of events) {
-        // Serialize the raw event
-        const msg = serialize(event);
-
-        // Debug: log parse result
-        if (msg.isMessage) {
-          log(
-            'MSG',
-            `${msg.isGroup ? '[GROUP]' : '[PRIVATE]'} ${msg.senderNumber} (reply→${msg.from}): ${msg.body?.slice(0, 80) || '<media>'}`,
-            msg.isCommand ? 'magenta' : 'gray'
-          );
-
-          // Determine which connection (WuzapiClient) to use
-          let dynamicConn = conn; // Default to main bot
-          let botId = config.antispam.instanceId || 'bot-main';
-
-          if (msg.instanceName && msg.instanceName.startsWith('jadibot_')) {
-            const phone = msg.instanceName.split('_')[1];
-            botId = `jadibot_${phone}`;
-            if (global.jadiBotManager) {
-              const subClient = global.jadiBotManager.getClient(phone);
-              if (subClient) {
-                dynamicConn = subClient;
+            if (msg.instanceName && msg.instanceName.startsWith('jadibot_')) {
+              const phone = msg.instanceName.split('_')[1];
+              botId = `jadibot_${phone}`;
+              if (global.jadiBotManager) {
+                const subClient = global.jadiBotManager.getClient(phone);
+                if (subClient) {
+                  dynamicConn = subClient;
+                }
               }
             }
-          }
 
-          // Auto-read: mark every incoming message as read (blue ticks)
-          dynamicConn.markRead(msg).catch(() => { });
+            // Auto-read: mark every incoming message as read (blue ticks)
+            dynamicConn.markRead(msg).catch(() => { });
 
-          // Handle through plugin system
-          await handler.handle(msg, dynamicConn, botId).catch(err => {
-            log('HANDLER', `Error: ${err.message}`, 'red');
-          });
-        } else {
-          // Auto-update group cache when GroupInfo event arrives
-          if (msg.type === 'GroupInfo' && groupCache) {
-            groupCache.onGroupInfoEvent(msg.raw?.event || msg.raw).catch(() => { });
+            // Handle through plugin system
+            await handler.handle(msg, dynamicConn, botId).catch(err => {
+              log('HANDLER', `Error: ${err.message}`, 'red');
+            });
+          } else {
+            // Auto-update group cache when GroupInfo event arrives
+            if (msg.type === 'GroupInfo' && groupCache) {
+              groupCache.onGroupInfoEvent(msg.raw?.event || msg.raw).catch(() => { });
+            }
           }
-          log('WEBHOOK', `Non-message event: type=${msg.type || 'unknown'}`, 'gray');
         }
+      } catch (err) {
+        log('WEBHOOK', `Error processing webhook: ${err.message}`, 'red');
       }
-
-      res.status(200).json({ status: 'ok' });
-    } catch (err) {
-      log('WEBHOOK', `Error processing webhook: ${err.message}`, 'red');
-      res.status(500).json({ status: 'error', message: err.message });
-    }
+    });
   });
 
   // ─── Health Check Endpoint ───────────────────────

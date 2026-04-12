@@ -3,11 +3,22 @@
 require('dotenv').config();
 
 const config = {
-  // Wuzapi
+  // Wuzapi — Multi-Instance Servers
   wuzapi: {
-    url: process.env.WUZAPI_URL || 'http://localhost:8080',
-    token: process.env.WUZAPI_TOKEN || '',
+    // Backward-compatible: main bot always uses server[0]
+    get url() { return this.servers[0].url; },
+    get token() { return this.servers[0].token; },
     adminToken: process.env.WUZAPI_ADMIN_TOKEN || '',
+    servers: (process.env.WUZAPI_SERVERS || `${process.env.WUZAPI_URL || 'http://localhost:8080'}|${process.env.WUZAPI_TOKEN || ''}`).split(',').map((entry, i) => {
+      const [url, token] = entry.trim().split('|');
+      return {
+        id: `server-${i + 1}`,
+        name: `Server ${i + 1}`,
+        url: url.trim(),
+        token: token?.trim() || '',
+        maxSlots: parseInt(process.env.WUZAPI_SLOTS_PER_SERVER || '10', 10),
+      };
+    }),
   },
 
   // Webhook server
@@ -33,7 +44,7 @@ const config = {
 
   // JadiBot
   jadibot: {
-    maxBot: parseInt(process.env.JADIBOT_MAX || '10', 10),
+    maxBot: parseInt(process.env.JADIBOT_MAX || '20', 10), // Total across all servers
     version: process.env.JADIBOT_VERSION || '1.0.0',
   },
 

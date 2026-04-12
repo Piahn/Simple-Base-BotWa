@@ -16,7 +16,7 @@ module.exports = {
   isGroup: false,
   isRegistered: false,
 
-  handler: async (msg, { conn, text, args, handler, pluginLoader, antiSpam, config, stores, plugins }) => {
+  handler: async (msg, { conn, text, args, handler, pluginLoader, antiSpam, config, stores, plugins, prefix }) => {
     if (!text) {
       return conn.sendText(msg.from, '❌ Masukkan kode JavaScript yang ingin dieksekusi.');
     }
