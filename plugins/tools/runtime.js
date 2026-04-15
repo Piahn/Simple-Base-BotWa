@@ -22,6 +22,11 @@ module.exports = {
     const heapUsed = (memUsage.heapUsed / 1024 / 1024).toFixed(2);
     const heapTotal = (memUsage.heapTotal / 1024 / 1024).toFixed(2);
 
+    // Detect Runtime
+    const isBun = typeof process.isBun !== 'undefined';
+    const runtimeName = isBun ? 'Bun' : 'Node';
+    const runtimeVersion = isBun ? `v${process.versions.bun}` : process.version;
+
     const text = `⏰ *Runtime Bot*
 
 ⏱️ Uptime: *${days}d ${hours}h ${minutes}m ${seconds}s*
@@ -31,7 +36,7 @@ module.exports = {
 ├ Heap Used: ${heapUsed} MB
 └ Heap Total: ${heapTotal} MB
 
-📌 Node.js: ${process.version}
+📌 ${runtimeName}: *${runtimeVersion}*
 📌 Platform: ${process.platform}
 📌 PID: ${process.pid}`;
 
