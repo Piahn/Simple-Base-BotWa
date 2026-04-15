@@ -257,7 +257,15 @@ async function initialize() {
   process.on('unhandledRejection', (reason) => {
     log('ERROR', `Unhandled Rejection: ${reason}`, 'red');
   });
-}
+
+  // Force garbage collection periodically if using Bun
+  if (typeof Bun !== 'undefined') {
+    setInterval(() => {
+      Bun.gc(true);
+    }, 10 * 60 * 1000); // Trigger GC every 10 minutes
+    log('MEMORY', 'Bun Garbage Collection scheduled every 10 minutes', 'blue');
+  }
+} // <== End of initialize()
 
 // ─── Start ────────────────────────────────────────
 
