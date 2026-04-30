@@ -17,7 +17,7 @@ module.exports = {
 
   handler: async (msg, { conn, text, args, prefix }) => {
     const jadiBotMgr = global.jadiBotManager;
-    if (!jadiBotMgr) return conn.sendText(msg.from, '✦ ❌ *Sistem Offline*\n◦ JadiBot Manager tidak tersedia.');
+    if (!jadiBotMgr) return conn.sendText(msg.from, '✦ ❌ *Sistem Offline*\n◦ JadiBot Manager tidak tersedia.', msg);
 
     // ─── Metadata Reply Handler ──────────────────
     if (msg.quoted?.body?.includes('metadata') && msg.quoted?.isLeena && msg.quoted.body.includes('𝙋𝙄𝙇𝙄𝙃 𝙈𝙀𝙏𝙊𝘿𝙀 𝙋𝙀𝙉𝘿𝘼𝙁𝙏𝘼𝙍𝘼𝙉')) {
@@ -26,18 +26,18 @@ module.exports = {
       const replyPhone = parts[1] ? parts[1].replace(/[^0-9]/g, '') : msg.senderNumber; // Default to sender if no phone provided
 
       if (jadiBotMgr.isKilled(msg.sender)) {
-        return conn.sendText(msg.from, '✦ 🚫 *Akses Ditolak!*\n◦ Nomor kamu telah di-banned permanen dari layanan JadiBot.');
+        return conn.sendText(msg.from, '✦ 🚫 *Akses Ditolak!*\n◦ Nomor kamu telah di-banned permanen dari layanan JadiBot.', msg);
       }
 
       const frozenInfo = jadiBotMgr.isFrozen(msg.sender);
       if (frozenInfo) {
         const remaining = frozenInfo.expiresAt - Date.now();
         const remainStr = jadiBotMgr._formatDuration(remaining);
-        return conn.sendText(msg.from, `✦ ❄️ *Akun Dibekukan!*\n◦ Sisa waktu: *${remainStr}*\n◦ Berakhir: ${new Date(frozenInfo.expiresAt).toLocaleString('id-ID')}`);
+        return conn.sendText(msg.from, `✦ ❄️ *Akun Dibekukan!*\n◦ Sisa waktu: *${remainStr}*\n◦ Berakhir: ${new Date(frozenInfo.expiresAt).toLocaleString('id-ID')}`, msg);
       }
 
       if (choice === 1) { // 1. QR Code
-        await conn.sendText(msg.from, `✦ ⏳ *Memproses...*\n◦ Mendaftarkan sub-bot ${replyPhone}`);
+        await conn.sendText(msg.from, `✦ ⏳ *Memproses...*\n◦ Mendaftarkan sub-bot ${replyPhone}`, msg);
         const result = await jadiBotMgr.addBot(replyPhone, msg.sender);
 
         if (result.success) {
@@ -46,25 +46,25 @@ module.exports = {
             await conn.sendImage(msg.from, result.qr,
               `✦ 📱 *QR Code untuk ${replyPhone}*\n\n` +
               `◦ Scan di: Perangkat Tertaut → Tautkan Perangkat\n` +
-              `◦ Jika expired, reply *1 ${replyPhone}* lagi.`
-            ).catch(() => conn.sendText(msg.from, response + `◦ 📱 QR Code tersedia untuk di-scan.\n`));
+              `◦ Jika expired, reply *1 ${replyPhone}* lagi.`, msg
+            ).catch(() => conn.sendText(msg.from, response + `◦ 📱 QR Code tersedia untuk di-scan.\n`, msg));
           }
           response += `\n✦ 💡 *Info Tambahan*\n◦ Session permanen & auto-reconnect aktif.`;
-          return conn.sendText(msg.from, response);
+          return conn.sendText(msg.from, response, msg);
         } else {
-          return conn.sendText(msg.from, `✦ ❌ *Gagal*\n◦ ${result.message}`);
+          return conn.sendText(msg.from, `✦ ❌ *Gagal*\n◦ ${result.message}`, msg);
         }
       }
 
       if (choice === 2) { // 2. Pair Code
         if (!jadiBotMgr.bots.has(replyPhone)) {
           const addResult = await jadiBotMgr.addBot(replyPhone, msg.sender);
-          if (!addResult.success) return conn.sendText(msg.from, `✦ ❌ *Gagal*\n◦ ${addResult.message}`);
+          if (!addResult.success) return conn.sendText(msg.from, `✦ ❌ *Gagal*\n◦ ${addResult.message}`, msg);
         }
         const result = await jadiBotMgr.pairBot(replyPhone);
-        return conn.sendText(msg.from, result.success ? `✦ ✅ *Sukses*\n◦ ${result.message}` : `✦ ❌ *Gagal*\n◦ ${result.message}`);
+        return conn.sendText(msg.from, result.success ? `✦ ✅ *Sukses*\n◦ ${result.message}` : `✦ ❌ *Gagal*\n◦ ${result.message}`, msg);
       }
-      return conn.sendText(msg.from, '✦ ❌ *Pilihan tidak valid!*\n◦ Pastikan kamu membalas dengan angka 1 atau 2.');
+      return conn.sendText(msg.from, '✦ ❌ *Pilihan tidak valid!*\n◦ Pastikan kamu membalas dengan angka 1 atau 2.', msg);
     }
 
     const subCommand = args[0]?.toLowerCase() || '';
@@ -73,16 +73,16 @@ module.exports = {
     // ─── Pair sub-bot ────────────────────────
     if (subCommand === 'pair') {
       if (!phone) {
-        return conn.sendText(msg.from, '✦ ⚠️ *Data Kosong*\n◦ Masukkan nomor target.\n◦ Contoh: `.jadibot pair 6281234567890`');
+        return conn.sendText(msg.from, '✦ ⚠️ *Data Kosong*\n◦ Masukkan nomor target.\n◦ Contoh: `.jadibot pair 6281234567890`', msg);
       }
 
       if (jadiBotMgr.isKilled(msg.sender)) {
-        return conn.sendText(msg.from, '✦ 🚫 *Akses Ditolak!*\n◦ Nomor kamu telah di-banned dari layanan JadiBot.');
+        return conn.sendText(msg.from, '✦ 🚫 *Akses Ditolak!*\n◦ Nomor kamu telah di-banned dari layanan JadiBot.', msg);
       }
 
       if (!jadiBotMgr.bots.has(phone.replace(/[^0-9]/g, ''))) {
         const addResult = await jadiBotMgr.addBot(phone, msg.sender);
-        if (!addResult.success) return conn.sendText(msg.from, `✦ ❌ *Gagal*\n◦ ${addResult.message}`);
+        if (!addResult.success) return conn.sendText(msg.from, `✦ ❌ *Gagal*\n◦ ${addResult.message}`, msg);
       }
 
       const result = await jadiBotMgr.pairBot(phone);
@@ -105,7 +105,7 @@ module.exports = {
         serverStatus += `│  ◦ ${srv.name}: *${used}/${srv.maxSlots}*\n`;
       }
 
-      const metadata = await encode('.jadibot|.jadibot');
+      const metadata = await encode(`${prefix}jadibot|${prefix}jadibot`);
 
       const sentRules = await conn.sendText(
         msg.from,
@@ -133,7 +133,7 @@ ${serverStatus}└  Total: *${totalBot} / ${maxBot}*
 │  ◦ *${prefix}killjadibot <nomor>* (Ban Permanen - Owner)
 └  Akses kontrol sesuai kepemilikan.
 
-*» 𝘗𝘢𝘴𝘵𝘪𝘬𝘢𝘯 𝘮𝘦𝘮𝘣𝘢𝘤𝘢 𝘢𝘵𝘶𝘳𝘢𝘯 𝘴𝘦𝘣𝘦𝘭𝘶𝘮 𝘮𝘦𝘯𝘥𝘢𝘧𝘵𝘢𝘳!*`
+*» 𝘗𝘢𝘴𝘵𝘪𝘬𝘢𝘯 𝘮𝘦𝘮𝘣𝘢𝘤𝘢 𝘢𝘵𝘶𝘳𝘢𝘯 𝘴𝘦𝘣𝘦𝘭𝘶𝘮 𝘮𝘦𝘯𝘥𝘢𝘧𝘵𝘢𝘳!*`, msg
       );
 
       return conn.sendText(
@@ -182,9 +182,9 @@ metadata: ${metadata}`, sentRules
       response += `◦ *Pairing:* \`.jadibot pair ${targetPhone}\`\n`;
       response += `◦ Session permanen & auto-reconnect aktif.`;
 
-      await conn.sendText(msg.from, response);
+      await conn.sendText(msg.from, response, msg);
     } else {
-      await conn.sendText(msg.from, `✦ ❌ *Pendaftaran Gagal*\n◦ ${result.message}`);
+      await conn.sendText(msg.from, `✦ ❌ *Pendaftaran Gagal*\n◦ ${result.message}`, msg);
     }
   },
 };

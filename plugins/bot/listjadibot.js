@@ -75,6 +75,7 @@ module.exports = {
         text += `│  ◦ Status: ${statusEmoji} *${bot.status}*\n`;
         text += `│  ◦ Bot: wa.me/${bot.phone}\n`;
         text += `│  ◦ Owner: wa.me/${ownerNum}\n`;
+        text += `│  ◦ Total Group: ${bot.listgc}\n`;
         text += `│  ◦ Sejak: ${new Date(bot.createdAt).toLocaleString('id-ID')}\n`;
         globalIndex++;
       }

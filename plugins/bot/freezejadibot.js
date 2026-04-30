@@ -14,26 +14,26 @@ module.exports = {
   isOwner: true,
   isGroup: false,
 
-  handler: async (msg, { conn, args }) => {
+  handler: async (msg, { conn, args, prefix }) => {
     const jadiBotMgr = global.jadiBotManager;
-    if (!jadiBotMgr) return conn.sendText(msg.from, '✦ ❌ JadiBot Manager tidak tersedia.');
+    if (!jadiBotMgr) return conn.sendText(msg.from, '✦ ❌ JadiBot Manager tidak tersedia.', msg);
 
     // Usage: .banjadibot <nomor> [durasi_menit] [alasan]
     // Example: .banjadibot 6281234567890 60 spam
     if (!args[0]) {
       return conn.sendText(msg.from,
         `✦ ⚠️ *𝘽𝙖𝙣𝙣𝙚𝙙 𝙅𝙖𝙙𝙞𝙗𝙤𝙩*\n\n` +
-        `◦ Format: *.banjadibot <nomor> [menit] [alasan]*\n` +
+        `◦ Format: *${prefix}banjadibot <nomor> [menit] [alasan]*\n` +
         `◦ Default: 60 menit (1 jam)\n\n` +
         `◦ Contoh:\n` +
-        `  .banjadibot 6281234567890\n` +
-        `  .banjadibot 6281234567890 120 spam\n` +
-        `  .banjadibot 6281234567890 30 pelanggaran`
+        `  ${prefix}banjadibot 6281234567890\n` +
+        `  ${prefix}banjadibot 6281234567890 120 spam\n` +
+        `  ${prefix}banjadibot 6281234567890 30 pelanggaran`, msg
       );
     }
 
     const targetPhone = args[0].replace(/[^0-9]/g, '');
-    if (!targetPhone) return conn.sendText(msg.from, '✦ ❌ Nomor tidak valid!');
+    if (!targetPhone) return conn.sendText(msg.from, '✦ ❌ Nomor tidak valid!', msg);
 
     // Parse duration (default 60 minutes)
     const durationMinutes = parseInt(args[1]) || 60;
@@ -49,14 +49,14 @@ module.exports = {
     );
 
     if (!bot && !sessionFile) {
-      return conn.sendText(msg.from, '✦ ❌ Nomor yang kamu masukkan tidak ada di sesi jadibot!');
+      return conn.sendText(msg.from, '✦ ❌ Nomor yang kamu masukkan tidak ada di sesi jadibot!', msg);
     }
 
     const result = await jadiBotMgr.freezeBot(targetPhone, durationMs, reason);
     await conn.sendText(msg.from,
       result.success
         ? `✦ ❄️ *𝘽𝙤𝙩 𝘿𝙞𝘽𝙖𝙣𝙣𝙚𝙙*\n${result.message}`
-        : `✦ ❌ *𝙂𝙖𝙜𝙖𝙡*\n◦ ${result.message}`
+        : `✦ ❌ *𝙂𝙖𝙜𝙖𝙡*\n◦ ${result.message}`, msg
     );
   },
 };
