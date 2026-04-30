@@ -17,7 +17,7 @@ module.exports = {
     let idAI = await getId();
     if (!text) return conn.sendText(msg.from, `Masukan query atau pertanyaan untuk Leena\nContoh ${prefix}${command} halo`, msg);
     let msq = await conn.sendText(msg.from, 'Sedang mengambil respon...', msg, { id: idAI });
-    let result = await ask(text, msg);
+    let result = await ask(text, msg, conn);
     if (msq.data?.Id) {
       await conn.sendEdit(msg.from, msq.data?.Id, result, msg).catch(() => conn.sendText(msg.from, result, msg, { id: idAI }));
     } else {
@@ -27,6 +27,7 @@ module.exports = {
 };
 
 async function wrapper(respons, msg) {
+ try {
   let db = await Mongo_System.sessionsAI.findOne({ $or: [{ jid: msg.from }, { lid: msg.from }] });
   let [ident, pesan] = respons.split('⌗');
   let [id, name] = ident.split('◡');
@@ -35,11 +36,13 @@ async function wrapper(respons, msg) {
     await Mongo_System.sessionsAI.updateOne({ $or: [{ jid: msg.from }, { lid: msg.from }] }, { $set: { [`username.${id}`] : name } });
   };
   let finRes = respon.join(' ');
-  return finRes
+  return finRes;
+ } catch { 
+  return respons 
 }
 
 
-async function ask(query, msg) {
+async function ask(query, msg, conn) {
   const ai = new GoogleGenAI({ apiKey: 'AIzaSyDlGl6QlTDatxvf-6B7qMbks3f0QWWnM3Q' });
   let db = await Mongo_System.sessionsAI.findOne({ $or: [{ jid: msg.from }, { lid: msg.from }] });
   if (!db) {
@@ -47,7 +50,16 @@ async function ask(query, msg) {
     db = await Mongo_System.sessionsAI.findOne({ $or: [{ jid: msg.from }, { lid: msg.from }] });
   };
   let contents = db.history.slice(-20);
-  contents.push({ role: 'user', parts: [{ text: `${msg.lid}◡${query}` }] });
+  if (msg.messageType?.toLowerCase() == 'image') {
+    contents.push({ role: 'user', parts: [
+        { inlineData: {
+          mimeType: (msg.media?.mimetype || "image/jpeg"),
+          data: (await Buffer.from(await conn.downloadMedia(msg.raw.event.Message))).toString('base64'),
+        }},
+        { text: `${msg.lid}◡${query}` }] });
+  } else {
+    contents.push({ role: 'user', parts: [{ text: `${msg.lid}◡${query}` }] });
+  }
   const response = await ai.models.generateContent({
     model: "gemini-3.1-flash-lite-preview",
     contents,
@@ -55,7 +67,7 @@ async function ask(query, msg) {
 
   === BERIKUT DATABASE NAMA USER YANG PERLU KAMU INGAT (INGAT ID USER AGAR KAMU DAPAT INGAT NAMANYA, JIKA TIDAK ADA DATANYA, ANGGAP KAMU BELUM KENAL DIA) ===
 
-${db.username}
+${JSON.stringify(db.username)}
 
 Note: Jika ID user tidak terdaftar dalam data tersebut, return nama 'NONE'
 ======
