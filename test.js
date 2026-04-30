@@ -1,4 +1,4 @@
-require('dotenv').config();
+// Bun loads .env automatically
 const axios = require('axios');
 
 async function testWuzapi() {

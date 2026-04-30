@@ -1,6 +1,6 @@
 'use strict';
 
-require('dotenv').config();
+// Bun loads .env automatically — no dotenv needed
 
 const config = {
   // Wuzapi — Multi-Instance Servers
@@ -29,17 +29,21 @@ const config = {
 
   // Bot settings
   bot: {
-    name: process.env.BOT_NAME || 'ShiruyikinoBot',
+    name: process.env.BOT_NAME || 'LeenaTsukishiroBot',
     prefix: process.env.BOT_PREFIX || '.',
     owner: (process.env.OWNER_NUMBER || '').split(',').map(n => n.trim().replace(/[^0-9]/g, '')).filter(Boolean),
     botNumber: (process.env.BOT_NUMBER || '').split(',').map(n => n.trim().replace(/[^0-9]/g, '')).filter(Boolean),
   },
 
-  // Anti-spam multi-bot
+  // Anti-spam multi-bot + command cooldown
   antispam: {
     lockDir: process.env.ANTISPAM_LOCK_DIR || './database/antispam',
     ttlMs: parseInt(process.env.ANTISPAM_TTL_MS, 10) || 5000,
     instanceId: process.env.BOT_INSTANCE_ID || `bot-${Date.now()}`,
+    // Per-sender command cooldown
+    cooldownWindowMs: parseInt(process.env.COOLDOWN_WINDOW_MS, 10) || 450,     // Time window (450ms)
+    cooldownMaxCmds: parseInt(process.env.COOLDOWN_MAX_CMDS, 10) || 2,          // Max commands per window
+    sameCmdCooldownMs: parseInt(process.env.SAME_CMD_COOLDOWN_MS, 10) || 3000,  // Same command cooldown (3s)
   },
 
   // JadiBot
