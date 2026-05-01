@@ -2,6 +2,7 @@
 
 // Bun reads .env automatically — no dotenv needed
 const { Elysia } = require('elysia');
+const { staticPlugin } = require('@elysiajs/static');
 const { Chalk } = require('chalk');
 const chalk = new Chalk;
 const config = require('./config');
@@ -135,6 +136,12 @@ async function initialize() {
       maxRequestBodySize: 50 * 1024 * 1024, // 50 MB
     },
   });
+
+  // Serve the public_tmp directory at /download
+  app.use(staticPlugin({
+    assets: './database/public_tmp',
+    prefix: '/download'
+  }));
 
   // ─── Webhook Endpoint ────────────────────────────
 

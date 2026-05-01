@@ -19,6 +19,7 @@
   ],
   "license": "MIT",
   "dependencies": {
+    "@elysiajs/static": "^1.4.10",
     "@google/genai": "^1.50.1",
     "@imagekit/nodejs": "^7.5.0",
     "@octokit/core": "^7.0.6",
