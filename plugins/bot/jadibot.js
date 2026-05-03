@@ -129,8 +129,8 @@ ${serverStatus}└  Total: *${totalBot} / ${maxBot}*
 
 ┌ ⚙️ 𝙋𝙚𝙧𝙞𝙣𝙩𝙖𝙝 𝙇𝙖𝙞𝙣𝙣𝙮𝙖
 │  ◦ *${prefix}listjadibot* (Lihat daftar semua jadibot)
-│  ◦ *${prefix}stopjadibot <nomor>* (Hapus jadibot milikmu)
-│  ◦ *${prefix}killjadibot <nomor>* (Ban Permanen - Owner)
+${config.bot.owner.includes(msg.senderNumber) ? `│  ◦ *${prefix}stopjadibot <nomor>* (Hapus jadibot milikmu)
+│  ◦ *${prefix}killjadibot <nomor>* (Ban Permanen - Owner)` : ''}
 └  Akses kontrol sesuai kepemilikan.
 
 *» 𝘗𝘢𝘴𝘵𝘪𝘬𝘢𝘯 𝘮𝘦𝘮𝘣𝘢𝘤𝘢 𝘢𝘵𝘶𝘳𝘢𝘯 𝘴𝘦𝘣𝘦𝘭𝘶𝘮 𝘮𝘦𝘯𝘥𝘢𝘧𝘵𝘢𝘳!*`, msg
